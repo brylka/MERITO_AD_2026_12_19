@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Analizator tekstu (spaCy)</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 20px auto; }
+        textarea { width: 100%; height: 100px; font-size: 16px; }
+        table { border-collapse: collapse; }
+        td, th { border: 1px solid #ccc; padding: 3px 10px; text-align: left; }
+        .stop { color: #999; }
+        .entity { background: #fff3b0; }
+        .columns { display: flex; gap: 40px; align-items: flex-start; }
+    </style>
+</head>
+<body>
+    <h1>Analizator tekstu (spaCy)</h1>
+
+    <form method="get">
+        <textarea name="text">{{ text }}</textarea>
+        <p>
+            <label><input type="checkbox" name="lemmas" {% if use_lemmas %}checked{% endif %}> licz lematy zamiast form</label>
+            <label><input type="checkbox" name="stop" {% if remove_stop_words %}checked{% endif %}> pomiń stop words</label>
+            <button type="submit">Analizuj</button>
+        </p>
+    </form>
+
+    {% if result %}
+        <h2>Zdania ({{ result.sentences | length }})</h2>
+        <ol>
+            {% for sentence in result.sentences %}
+                <li>{{ sentence }}</li>
+            {% endfor %}
+        </ol>
+
+        <h2>Nazwy własne</h2>
+        <p>
+            {% for text, label in result.entities %}
+                <span class="entity">{{ text }}</span> ({{ label }}){% if not loop.last %}, {% endif %}
+            {% else %}
+                brak
+            {% endfor %}
+        </p>
+
+        <div class="columns">
+            <div>
+                <h2>Tokeny</h2>
+                <table>
+                    <tr><th>Token</th><th>Lemat</th><th>Część mowy</th><th>Nazwa własna</th></tr>
+                    {% for row in result.rows %}
+                        <tr class="{% if row.is_stop %}stop{% endif %} {% if row.entity %}entity{% endif %}">
+                            <td>{{ row.text }}</td><td>{{ row.lemma }}</td><td>{{ row.pos }}</td><td>{{ row.entity }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+                <p class="stop">Szarym kolorem oznaczono stop words.</p>
+            </div>
+            <div>
+                <h2>Najczęstsze słowa</h2>
+                <p>Słów: {{ result.word_count }}, różnych: {{ result.type_count }}</p>
+                <table>
+                    <tr><th>{% if use_lemmas %}Lemat{% else %}Słowo{% endif %}</th><th>Liczba</th></tr>
+                    {% for word, count in result.top_words %}
+                        <tr><td>{{ word }}</td><td>{{ count }}</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    {% endif %}
+</body>
+</html>
