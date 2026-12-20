@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Wyszukiwarka opinii</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 20px auto; }
+        input[type=text] { width: 70%; font-size: 18px; padding: 4px; }
+        .result { border-bottom: 1px solid #ddd; padding: 8px 0; }
+        .score { color: #666; font-size: 14px; }
+        .pozytywna { color: green; }
+        .negatywna { color: #c00; }
+        mark { background: #fff3b0; }
+    </style>
+</head>
+<body>
+    <h1>Wyszukiwarka opinii</h1>
+    <p>Przeszukujemy {{ total }} opinii o lekarzach i hotelach (TF-IDF + podobieństwo cosinusowe).</p>
+
+    <form method="get">
+        <input type="text" name="q" value="{{ query }}" placeholder="np. brudny pokój" autofocus>
+        <button type="submit">Szukaj</button>
+    </form>
+
+    {% if query %}
+        <h2>Wyniki dla „{{ query }}”</h2>
+        {% for result in results %}
+            <div class="result">
+                <div class="score">
+                    podobieństwo {{ "%.3f" | format(result.score) }} ·
+                    <span class="{{ result.label }}">{{ result.label }}</span>
+                </div>
+                <div>{{ result.text }}</div>
+            </div>
+        {% else %}
+            <p>Brak wyników. Żadne słowo z zapytania nie występuje w słowniku.</p>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>

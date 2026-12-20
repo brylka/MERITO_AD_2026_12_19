@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Wyszukiwarka opinii (lematy)</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 20px auto; }
+        input[type=text] { width: 55%; font-size: 18px; padding: 4px; }
+        select { font-size: 16px; padding: 4px; }
+        .result { border-bottom: 1px solid #ddd; padding: 8px 0; }
+        .score { color: #666; font-size: 14px; }
+        .pozytywna { color: green; }
+        .negatywna { color: #c00; }
+        mark { background: #fff3b0; }
+    </style>
+</head>
+<body>
+    <h1>Wyszukiwarka opinii (lematy)</h1>
+    <p>Przeszukujemy {{ total }} opinii. Zapytanie i opinie są zlematyzowane, więc „brudne pokoje” znajdzie też „brudny pokój”.</p>
+
+    <form method="get">
+        <input type="text" name="q" value="{{ query }}" placeholder="np. brudne pokoje" autofocus>
+        <select name="label">
+            <option value="">wszystkie opinie</option>
+            {% for name in labels %}
+                <option value="{{ name }}" {% if name == label %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Szukaj</button>
+    </form>
+
+    {% if query %}
+        <h2>Wyniki dla „{{ query }}”</h2>
+        <p class="score">Lematy zapytania: {{ query_lemmas }}</p>
+        {% for result in results %}
+            <div class="result">
+                <div class="score">
+                    podobieństwo {{ "%.3f" | format(result.score) }} ·
+                    <span class="{{ result.label }}">{{ result.label }}</span>
+                </div>
+                <div>{{ result.text }}</div>
+            </div>
+        {% else %}
+            <p>Brak wyników.</p>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>
