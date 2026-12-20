@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Analogie słów</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; }
+        input { font-size: 16px; width: 130px; }
+        input.long { width: 380px; }
+        fieldset { margin-bottom: 20px; }
+        .answer { font-size: 22px; font-weight: bold; color: steelblue; }
+        .missing { color: #c00; }
+    </style>
+</head>
+<body>
+    <h1>Analogie słów</h1>
+
+    <form method="get">
+        <p>
+            Model:
+            <select name="model">
+                {% for key, name in model_names.items() %}
+                    <option value="{{ key }}" {% if key == model %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <fieldset>
+            <legend>Analogia</legend>
+            <input name="a" value="{{ a }}"> jest do
+            <input name="b" value="{{ b }}"> jak
+            <input name="c" value="{{ c }}"> do ?
+            {% if analogy_result.missing %}
+                <p class="missing">Brak w słowniku: {{ analogy_result.missing | join(", ") }}</p>
+            {% else %}
+                <p>Wektor <b>{{ b }} − {{ a }} + {{ c }}</b> jest najbliżej słów:</p>
+                <p class="answer">{{ analogy_result.answers[0][0] }}</p>
+                <p>
+                    {% for word, score in analogy_result.answers %}
+                        {{ word }} ({{ "%.2f" | format(score) }}){% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+            {% endif %}
+        </fieldset>
+
+        <fieldset>
+            <legend>Które słowo nie pasuje?</legend>
+            <input class="long" name="words" value="{{ words_text }}"> (słowa oddzielone spacjami)
+            {% if odd_result.missing %}
+                <p class="missing">Brak w słowniku: {{ odd_result.missing | join(", ") }}</p>
+            {% elif odd_result.error %}
+                <p class="missing">{{ odd_result.error }}</p>
+            {% else %}
+                <p>Nie pasuje: <span class="answer">{{ odd_result.answer }}</span></p>
+            {% endif %}
+        </fieldset>
+
+        <button type="submit">Sprawdź</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Eksplorator słów</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 20px auto; }
+        input { font-size: 18px; width: 300px; }
+        .columns { display: flex; gap: 40px; }
+        .column { flex: 1; }
+        .row { display: flex; align-items: center; margin: 3px 0; }
+        .word { width: 130px; }
+        .bar { background: steelblue; height: 16px; margin-right: 6px; }
+        .missing { color: #c00; }
+    </style>
+</head>
+<body>
+    <h1>Eksplorator słów</h1>
+    <p>Wpisz słowo (małymi literami), a zobaczysz słowa o najbardziej podobnych wektorach.</p>
+
+    <form method="get">
+        <input name="word" value="{{ word }}">
+        <button type="submit">Szukaj</button>
+    </form>
+
+    <div class="columns">
+        {% for name, similar in results.items() %}
+            <div class="column">
+                <h2>{{ model_names[name] }}</h2>
+                {% if similar is none %}
+                    <p class="missing">Słowa „{{ word }}” nie ma w słowniku tego modelu.</p>
+                {% else %}
+                    {% for other, score in similar %}
+                        <div class="row">
+                            <span class="word"><a href="?word={{ other | urlencode }}">{{ other }}</a></span>
+                            <span class="bar" style="width: {{ (score * 200) | int }}px"></span>
+                            <span>{{ "%.2f" | format(score) }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
